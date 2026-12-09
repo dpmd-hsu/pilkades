@@ -1,0 +1,545 @@
+:root { --utama:#0f5c4a; --bg:#f3f5f4; --kartu:#fff; --garis:#dde3e0; --redup:#66736e; --bahaya:#b3261e; }
+* { box-sizing:border-box; }
+[hidden] { display:none !important; }
+body { margin:0; font:15px/1.45 system-ui,sans-serif; background:var(--bg); color:#17211d; }
+header { display:flex; justify-content:space-between; align-items:center; padding:12px 16px; background:var(--utama); color:#fff; }
+header small { display:block; opacity:.85; }
+nav { display:flex; gap:6px; padding:10px 16px 0; overflow-x:auto; }
+nav button { background:var(--kartu); color:var(--utama); border:1px solid var(--garis); white-space:nowrap; }
+nav button.aktif { background:var(--utama); color:#fff; }
+main { max-width:760px; margin:0 auto; padding:16px; }
+.kartu { background:var(--kartu); border:1px solid var(--garis); border-radius:12px; padding:16px; margin-bottom:14px; }
+h2,h3 { margin:0 0 10px; }
+label { display:block; margin-bottom:10px; font-weight:600; font-size:13px; }
+input,select { display:block; width:100%; margin-top:4px; padding:10px; font:inherit; border:1px solid var(--garis); border-radius:8px; background:#fff; }
+button { padding:10px 14px; font:inherit; font-weight:600; border:0; border-radius:8px; background:var(--utama); color:#fff; cursor:pointer; }
+button:disabled { opacity:.5; }
+button.ghost { background:transparent; border:1px solid currentColor; color:inherit; }
+button.kecil { padding:5px 10px; font-size:13px; }
+button.bahaya { background:var(--bahaya); }
+.baris { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 0; border-top:1px solid var(--garis); }
+.aksi { display:flex; gap:6px; flex-shrink:0; }
+.redup { color:var(--redup); font-size:13px; }
+.bar { height:10px; background:var(--garis); border-radius:5px; overflow:hidden; margin:4px 0 10px; }
+.bar i { display:block; height:100%; background:var(--utama); }
+.angka { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; margin-bottom:14px; }
+.angka .kartu { margin:0; }
+.angka b { display:block; font-size:24px; }
+#pesan { position:fixed; left:16px; right:16px; bottom:16px; max-width:500px; margin:auto; padding:12px; border-radius:8px; background:#17211d; color:#fff; display:none; }
+#pesan.salah { background:var(--bahaya); }
+
+/* Kartu hasil */
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(310px,1fr)); gap:14px; margin-bottom:14px; align-items:start; }
+.grid .kartu { margin:0; }
+.status { float:right; font-size:12px; padding:3px 8px; border-radius:6px; background:#fff3cd; border:1px solid #e6c866; }
+.status.penuh { background:#e3f5c8; border-color:#8cbf4f; }
+.masuk { font-size:13px; }
+.masuk b:last-child { float:right; color:var(--utama); }
+.calon { display:flex; align-items:center; gap:10px; padding:10px 8px; border-radius:10px; }
+.calon.top { background:#e6f2ee; }
+.nomor { width:28px; height:28px; border-radius:50%; background:var(--garis); display:grid; place-items:center; font-weight:700; flex-shrink:0; }
+.foto { width:52px; height:64px; border-radius:6px; object-fit:cover; flex-shrink:0; background:#c9d6d1; display:grid; place-items:center; font-weight:700; }
+.info { flex:1; min-width:0; }
+.info .bar { height:6px; margin:6px 0 0; }
+.lencana { display:table; font-size:11px; font-weight:700; padding:2px 8px; margin-top:3px; border-radius:20px; background:var(--utama); color:#fff; }
+.nilai { text-align:right; }
+.nilai b { display:block; font-size:20px; }
+.nilai span { font-size:13px; color:var(--redup); }
+.unggah { margin:0; padding:5px 10px; border:1px solid var(--garis); border-radius:8px; cursor:pointer; }
+
+/* Dashboard publik */
+.publik main { max-width:1200px; }
+.ticker { position:sticky; top:0; z-index:2; display:flex; background:#17211d; color:#fff; }
+.cap { background:var(--bahaya); padding:10px 12px; font-weight:800; }
+.jalur { flex:1; overflow:hidden; white-space:nowrap; }
+#berita { display:inline-block; padding:10px 0 10px 100%; white-space:pre; animation:jalan 40s linear infinite; }
+.jalur:hover #berita { animation-play-state:paused; }
+@keyframes jalan { to { transform:translateX(-100%); } }
+#sorotan { max-width:640px; margin:0 auto; padding:16px 16px 0; }
+#sorotan .kartu { margin:0; border:2px solid var(--utama); animation:muncul .6s; }
+@keyframes muncul { from { opacity:0; transform:translateY(8px); } }
+
+.wilayah { margin-bottom:12px; }
+.wilayah span { display:block; font-size:11px; letter-spacing:.08em; color:var(--redup); }
+.wilayah b { display:block; font-size:16px; margin-bottom:6px; }
+.wilayah h3 { margin:0; font-size:24px; color:var(--utama); }
+
+.judul-kec { display:flex; justify-content:space-between; align-items:center; gap:10px; background:var(--utama); color:#fff; border-radius:10px; padding:12px 16px; margin-bottom:14px; animation:muncul .6s; }
+.judul-kec h2 { margin:0; }
+.publik .grid .kartu { animation:muncul .6s; }
+
+/* Tata letak layar penuh: hanya daftar desa yang bergulir */
+body.publik { height:100vh; height:100dvh; display:flex; flex-direction:column; overflow:hidden; }
+.publik header, .publik .ticker, .publik #judul { flex-shrink:0; }
+.publik #judul { width:100%; max-width:1200px; margin:0 auto; padding:12px 16px; }
+.publik #judul .judul-kec { margin:0; }
+.publik main { flex:1; min-height:0; overflow-y:auto; width:100%; padding-top:0; }
+.judul-kec span { white-space:nowrap; }
+
+.publik .ticker { position:static; }
+.publik footer { flex-shrink:0; text-align:center; padding:8px 16px calc(8px + env(safe-area-inset-bottom)); font-size:13px; color:var(--redup); background:var(--kartu); }
+.publik main { padding-bottom:0; }
+
+.publik header { gap:12px; }
+.publik header .logo { height:56px; width:auto; flex-shrink:0; }
+.publik .judul-tengah { flex:1; text-align:center; min-width:0; }
+.publik .judul-tengah strong { font-size:clamp(14px,2.4vw,24px); }
+.publik header { padding:8px 12px; }
+.publik header .logo { height:44px; max-width:30%; object-fit:contain; background:#fff; border-radius:8px; padding:3px; }
+.publik .judul-tengah small { display:inline; margin:0 4px; font-size:11px; }
+.publik .judul-tengah strong { display:block; font-size:clamp(13px,3.6vw,22px); }
+
+/* Logo tanpa latar, tinggi sama, ikut ukuran layar */
+.publik header .logo { height:clamp(48px,9vh,96px); width:auto; max-width:28%; background:none; padding:0; border-radius:0; object-fit:contain; }
+.publik .judul-tengah strong { font-size:clamp(13px,3.4vw,26px); line-height:1.25; }
+.publik header .logo { height:clamp(52px,10vh,100px); max-width:34%; }
+.publik header { align-items:center; }
+
+/* Aplikasi dengan menu samping kiri */
+header .merek { flex:1; }
+#burger { display:none; padding:6px 12px; font-size:20px; margin-right:10px; }
+.badan { display:flex; align-items:flex-start; min-height:calc(100vh - 60px); }
+.badan nav#tab { display:flex; flex-direction:column; gap:4px; width:230px; flex-shrink:0; padding:12px; background:var(--kartu); border-right:1px solid var(--garis); align-self:stretch; overflow:visible; }
+.badan nav#tab button { text-align:left; background:transparent; color:#17211d; border:0; padding:11px 12px; }
+.badan nav#tab button:hover { background:var(--bg); }
+.badan nav#tab button.aktif { background:var(--utama); color:#fff; }
+.badan main { flex:1; min-width:0; max-width:900px; margin:0; }
+body:not(.masuk) .badan main { margin:0 auto; }
+@media (max-width:768px) {
+  body.masuk #burger { display:block; }
+  .badan nav#tab { position:fixed; z-index:20; top:60px; bottom:0; left:0; transform:translateX(-100%); transition:transform .2s; box-shadow:2px 0 12px #0003; }
+  body.menu-buka .badan nav#tab { transform:none; }
+}
+
+.paw { display:inline-block; vertical-align:middle; font-size:11px; font-weight:700; padding:2px 7px; margin-left:6px; border-radius:20px; background:#fff3cd; border:1px solid #e6c866; color:#17211d; }
+
+/* Halaman /inputsuara */
+.pilih { position:relative; display:flex; justify-content:space-between; align-items:center; gap:10px; width:100%; margin-bottom:10px; padding:16px; text-align:left; background:var(--kartu); color:#17211d; border:1px solid var(--garis); border-radius:12px; }
+.pilih b { display:block; font-size:17px; }
+.pilih small { display:block; color:var(--redup); font-weight:400; margin-top:2px; }
+.pilih .panah { font-size:28px; color:var(--utama); }
+.pilih .bar { position:absolute; left:16px; right:16px; bottom:8px; height:4px; margin:0; }
+.pilih:has(.bar) { padding-bottom:22px; }
+.lencana.ok { background:#e3f5c8; border:1px solid #8cbf4f; color:#17211d; }
+.lencana.belum { background:#fff3cd; border:1px solid #e6c866; color:#17211d; }
+.pilih .lencana { display:inline-block; margin:0; padding:4px 10px; font-size:13px; white-space:nowrap; }
+.kembali { margin-bottom:12px; }
+.ringkas { font-size:16px; }
+.inputsuara label .nomor { display:inline-grid; margin-right:6px; width:24px; height:24px; font-size:13px; }
+.inputsuara input[type=number] { font-size:20px; }
+#pesan.sukses { background:var(--utama); font-weight:600; }
+
+/* Header dashboard: judul rata kiri, logo di kanan */
+.publik header { justify-content:space-between; }
+.publik .judul-tengah { flex:1; text-align:left; }
+.publik .judul-tengah small { display:block; margin:2px 0 0; }
+.publik .logos { display:flex; align-items:center; gap:clamp(6px,2vw,14px); flex-shrink:0; }
+.publik .logos .logo { height:clamp(40px,8vh,84px); max-width:none; width:auto; }
+.publik footer { line-height:1.4; font-size:12px; }
+.publik .logos .logo { height:clamp(28px,5vh,72px); }
+.publik .judul-tengah strong { font-size:clamp(12px,3.3vw,24px); }
+.publik .judul-tengah small { font-size:10px; }
+
+/* Header: judul satu baris, logo seimbang */
+.publik header { align-items:center; padding:10px clamp(12px,2vw,32px); }
+.publik .judul-tengah { display:flex; flex-direction:column; justify-content:center; gap:2px; }
+.publik .judul-tengah .t1 { display:block; white-space:nowrap; font-size:clamp(12px,3.2vw,34px); line-height:1.2; }
+.publik .judul-tengah .t2 { display:block; white-space:nowrap; font-size:clamp(10px,2.2vw,22px); opacity:.9; }
+.publik .judul-tengah small { font-size:clamp(9px,1.4vw,13px); }
+.publik .logos { gap:clamp(8px,1.5vw,20px); }
+.publik .logos .logo { height:clamp(30px,6vw,84px); }
+
+/* Guliran otomatis: sembunyikan scrollbar */
+.publik, .publik main { scrollbar-width:none; -ms-overflow-style:none; }
+.publik::-webkit-scrollbar, .publik main::-webkit-scrollbar { display:none; width:0; height:0; }
+.publik { overflow-x:hidden; }
+
+/* Papan panel: kartu bergaya statistik, semua kecamatan terlihat tanpa terpotong */
+body.inputsuara { background:#eef1f9; }
+.inputsuara main.lebar, .inputsuara main:has(.papan) { max-width:1600px; }
+.inputsuara .ringkas { display:flex; justify-content:space-between; align-items:baseline; gap:4px 12px; flex-wrap:wrap; padding:12px 18px; margin-bottom:12px; background:var(--kartu); border:1px solid #e1e7f5; border-radius:16px; font-size:18px; }
+.inputsuara .ringkas small { color:var(--redup); font-size:13px; }
+.papan { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+@media (min-width:700px) { .papan { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media (min-width:1100px) { .papan { grid-template-columns:repeat(5,minmax(0,1fr)); gap:16px; } }
+.papan.desa { grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr)); }
+.papan .pilih { margin:0; }
+
+.petak { position:relative; display:grid; grid-template-columns:auto minmax(0,1fr); grid-template-rows:auto auto 1fr; column-gap:12px; align-content:start; min-width:0; margin:0; padding:18px 16px 24px; text-align:left; color:#0f172a; background:linear-gradient(#e9f0ff,#f8faff); border:1px solid #e1e7f5; border-radius:20px; }
+.petak:hover { border-color:#9fb4e8; box-shadow:0 4px 14px #1e3a8a1a; }
+.petak::before { content:""; grid-column:1; grid-row:1 / span 3; width:48px; height:48px; border-radius:14px; background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d7fc4' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 11h14l2 5v4H3v-4zM3 16h18M8 11V4h8v7M10 7l1.5 1.5L14 6'/%3E%3C/svg%3E") center / 26px no-repeat; }
+.petak > .nama, .petak > .besar, .petak > .ket { grid-column:2; min-width:0; }
+.petak .nama { font-size:13px; font-weight:700; line-height:1.35; min-height:2.7em; text-transform:uppercase; letter-spacing:.03em; color:#5b6472; overflow-wrap:anywhere; }
+.petak .besar { font-size:clamp(28px,2.6vw,40px); font-weight:800; line-height:1.15; white-space:nowrap; }
+.petak .besar small { font-size:.48em; font-weight:600; color:#5b6472; }
+.petak .ket { font-size:13px; font-weight:400; line-height:1.4; color:#5b6472; }
+.petak .bar { position:absolute; left:16px; right:16px; bottom:10px; height:5px; margin:0; background:#dbe3f5; }
+.petak.sebagian { background:linear-gradient(#fff4d6,#fffcf3); border-color:#f0dca0; }
+.petak.penuh { background:linear-gradient(#e4f6d6,#f8fdf4); border-color:#bfe0a4; }
+
+/* Di HP: sama seperti tampilan web (ikon + keterangan), hanya diperkecil */
+@media (max-width:600px) {
+  .inputsuara main { padding:10px; }
+  .inputsuara .ringkas { font-size:15px; padding:9px 12px; margin-bottom:8px; }
+  .inputsuara .ringkas small { display:none; }
+  .papan { gap:8px; }
+  .petak { column-gap:8px; padding:10px 8px 18px; border-radius:16px; }
+  .petak::before { width:36px; height:36px; border-radius:10px; background-size:21px; }
+  .petak .nama { font-size:11px; letter-spacing:0; min-height:0; }
+  .petak .besar { font-size:25px; }
+  .petak .ket { font-size:11px; line-height:1.3; }
+  .petak .bar { left:10px; right:10px; bottom:7px; height:4px; }
+}
+@media (max-width:340px) {
+  .petak { column-gap:6px; padding-left:6px; padding-right:6px; }
+  .petak::before { width:28px; height:28px; background-size:17px; }
+}
+
+/* Dashboard publik di HP: ukuran judul dan logo seimbang */
+@media (max-width:600px) {
+  .publik header { gap:8px; padding:10px 12px; }
+  .publik .judul-tengah .t1 { font-size:3.5vw; }
+  .publik .judul-tengah .t2 { font-size:3.1vw; }
+  .publik .judul-tengah small { font-size:2.6vw; margin:0; }
+  .publik .logos { gap:6px; }
+  .publik .logos .logo { height:clamp(30px,9.6vw,50px); }
+}
+
+/* Menu Calon Kades */
+.baris-calon { display:flex; flex-wrap:wrap; align-items:center; gap:12px; padding:12px 0; border-top:1px solid var(--garis); }
+.baris-calon .foto { width:72px; height:90px; }
+.baris-calon .isian { flex:1; min-width:180px; display:grid; grid-template-columns:90px minmax(0,1fr); gap:8px; }
+.baris-calon .isian label { margin:0; }
+.baris-calon .aksi { flex-wrap:wrap; align-items:center; }
+.baris-calon input[readonly] { background:var(--bg); }
+
+/* Perpindahan antar kecamatan: dikendalikan transisi.js (crossfade halus) */
+.publik .judul-kec,
+.publik .grid .kartu { animation:none; }
+.publik #judul, .publik main#isi { will-change:opacity,transform; backface-visibility:hidden; }
+.ghost-pindah { pointer-events:none; }
+@media (prefers-reduced-motion:reduce) { .ghost-pindah { display:none; } }
+
+/* "Diperbarui" dipindah ke teks berjalan; judul hanya 2 baris */
+#jalan { display:inline-block; padding:10px 0 10px 100%; white-space:pre; animation:jalan 40s linear infinite; }
+.jalur:hover #jalan { animation-play-state:paused; }
+#jalan #berita { display:inline; padding:0; animation:none; }
+#waktu { display:inline; font-weight:700; color:#ffd966; }
+#waktu:not(:empty)::after { content:"   •   "; font-weight:400; color:#fff; }
+
+/* Kartu desa (dashboard publik): "DESA Nama" satu baris, status pindah ke kanan bawah */
+.publik .grid .kartu { display:flex; flex-direction:column; }
+.publik .grid .kartu .wilayah { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 8px; min-width:0; }
+.publik .grid .kartu .wilayah span { display:inline; flex-shrink:0; }
+.publik .grid .kartu .wilayah h3 { display:block; min-width:0; overflow-wrap:anywhere; }
+.publik .grid .kartu .status { order:99; float:none; align-self:flex-end; margin-top:12px; }
+
+/* ===== Tampilan baru: header, ringkasan, dan informasi suara (teks berjalan & footer tidak diubah) ===== */
+body.publik { --biru:#06245c; --hijau:#07513a; --emas:#ffcc1f; background:#f1f6fc; }
+
+/* Header */
+.publik header { position:relative; gap:clamp(8px,1.5vw,22px); padding:12px clamp(12px,2.5vw,40px) 16px; background:linear-gradient(115deg,transparent 56%,#0d4aa8 56.2% 60%,transparent 60.2% 62%,var(--emas) 62.2% 63%,transparent 63.2%),linear-gradient(100deg,#041a47,#082f75); }
+.publik header::after { content:""; position:absolute; left:0; right:0; bottom:0; height:5px; background:linear-gradient(90deg,#c98f12,#ffe27a,#c98f12); }
+.publik .judul-tengah .t1 { font-size:clamp(12px,3.1vw,46px); font-weight:800; }
+.publik .judul-tengah .t2 { font-size:clamp(11px,2.4vw,34px); font-weight:800; color:var(--emas); opacity:1; }
+.live { flex-shrink:0; display:flex; flex-direction:column; align-items:center; padding:6px 14px; border:1.5px solid #ffffffb0; border-radius:14px; background:#041a47cc; line-height:1.35; }
+.live b { display:flex; align-items:center; gap:7px; font-size:15px; white-space:nowrap; }
+.live i { width:13px; height:13px; border-radius:50%; background:#12e08a; animation:kedip 1.6s ease-in-out infinite; }
+.live span { font-size:11px; }
+.live strong { font-size:17px; color:var(--emas); white-space:nowrap; }
+.live.putus i { background:#ff9f1c; animation:none; }
+@keyframes kedip { 50% { opacity:.35; } }
+
+/* Kotak ringkasan */
+.publik #ringkasan { flex-shrink:0; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(6px,1vw,16px); width:100%; max-width:1700px; margin:0 auto; padding:12px 16px 0; }
+.publik #ringkasan:empty { display:none; }
+.stat { display:flex; align-items:center; gap:clamp(8px,2vw,32px); min-width:0; padding:min(1.2vh,12px) clamp(8px,1.6vw,28px); background:#fff; border:1px solid #dbe4f1; border-bottom:4px solid #e4b53a; border-radius:14px; box-shadow:0 3px 10px #06245c14; }
+.stat .bulat { flex-shrink:0; display:grid; place-items:center; width:clamp(34px,min(6vw,10vh),96px); aspect-ratio:1; border-radius:50%; background:var(--hijau); color:#fff; }
+.stat .bulat svg { width:55%; height:55%; }
+.stat span { display:block; font-weight:700; font-size:clamp(11px,1.5vw,24px); line-height:1.2; color:var(--hijau); }
+.stat b { display:block; font-size:clamp(18px,min(3vw,5.5vh),48px); line-height:1.15; color:var(--biru); }
+
+/* Judul kecamatan */
+.publik #judul, .publik main { max-width:1700px; }
+.publik #judul { padding-top:10px; padding-bottom:10px; }
+.publik #judul .judul-kec { justify-content:flex-start; background:var(--hijau); border-radius:30px; padding:min(1.4vh,12px) 22px; }
+.judul-kec svg { width:34px; height:34px; flex-shrink:0; }
+.publik .judul-kec h2 { font-size:clamp(17px,2vw,30px); }
+
+/* Kartu desa: kepala hijau, nama di kiri, status di kanan */
+.publik .grid { align-items:stretch; }
+@media (min-width:1300px) { .publik .grid { grid-template-columns:repeat(auto-fill,minmax(420px,1fr)); } }
+.publik .grid .kartu { display:grid; grid-template-columns:minmax(0,1fr) auto; grid-auto-rows:max-content; align-content:start; column-gap:0; padding:0 0 8px; overflow:hidden; border-color:#d3deed; border-radius:16px; box-shadow:0 3px 10px #06245c14; }
+.publik .grid .kartu > * { grid-column:1 / -1; min-width:0; margin-left:12px; margin-right:12px; }
+.publik .grid .kartu > .wilayah { grid-area:1 / 1; align-self:stretch; align-content:center; align-items:center; margin:0 0 8px; padding:10px 8px 10px 56px; color:#fff; background:var(--hijau) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23fff'%3E%3Cpath d='M12 2 2 7v2h20V7zM4 10h3v8H4zm6.5 0h3v8h-3zM17 10h3v8h-3zM2 19h20v3H2z'/%3E%3C/svg%3E") 14px center / 32px no-repeat; }
+.publik .grid .kartu .wilayah span, .publik .grid .kartu .wilayah b, .publik .grid .kartu .wilayah h3 { margin:0; color:#fff; font-size:19px; font-weight:700; letter-spacing:0; text-transform:capitalize; line-height:1.25; }
+.publik .grid .kartu > .status { grid-area:1 / 2; order:0; align-self:stretch; display:flex; align-items:center; gap:7px; margin:0 0 8px; padding:0 12px 0 0; border:0; border-radius:0; background:var(--hijau); color:#17211d; font-size:12px; font-weight:700; white-space:nowrap; }
+/* pil status digambar di dalam kolom hijau */
+.publik .grid .kartu > .status { isolation:isolate; position:relative; padding-left:30px; padding-right:24px; }
+.publik .grid .kartu > .status::after { content:""; position:absolute; z-index:-1; left:6px; right:12px; top:50%; height:30px; transform:translateY(-50%); border-radius:20px; background:var(--emas); }
+.publik .grid .kartu > .status::before { content:""; position:absolute; left:16px; top:50%; width:10px; height:10px; margin-top:-5px; border-radius:50%; background:#f57c00; }
+.publik .grid .kartu > .status.penuh::after { background:#d5f2b8; }
+.publik .grid .kartu > .status.penuh::before { background:#2e9e45; }
+.publik .grid .calon { padding:5px 4px; gap:14px; }
+.publik .grid .nomor { width:44px; height:44px; font-size:20px; background:#e7ecf2; color:var(--biru); }
+.publik .grid .foto { width:68px; height:72px; border-radius:10px; box-shadow:0 2px 6px #0002; }
+.publik .grid .info { font-size:17px; font-weight:700; color:var(--biru); }
+.publik .grid .info .bar { height:9px; margin-top:8px; background:#e2e8ee; }
+.publik .grid .bar i { background:#3f9d72; border-radius:5px; }
+.publik .grid .nilai { min-width:62px; }
+.publik .grid .nilai b { font-size:26px; line-height:1.15; color:var(--biru); }
+.publik .grid .nilai span { color:var(--biru); font-size:14px; }
+
+/* HP */
+@media (max-width:600px) {
+  .publik header { gap:6px; padding:8px 8px 12px; }
+  .publik .judul-tengah .t1 { font-size:3.4vw; }
+  .publik .judul-tengah .t2 { font-size:3vw; }
+  .publik .logos { gap:4px; }
+  .publik .logos .logo { height:clamp(24px,7.5vw,44px); }
+  .live { padding:4px 6px; border-radius:9px; }
+  .live b { font-size:2.3vw; gap:4px; }
+  .live i { width:7px; height:7px; }
+  .live span { display:none; }
+  .live strong { font-size:2.7vw; }
+  .publik #ringkasan { gap:5px; padding:8px 8px 0; }
+  .stat { flex-direction:column; gap:3px; padding:6px 2px; text-align:center; border-radius:10px; }
+  .stat .bulat { width:30px; }
+  .stat span { font-size:10px; }
+  .stat b { font-size:17px; }
+  .publik #judul { padding:8px; }
+  .judul-kec svg { width:24px; height:24px; }
+  .publik main { padding-left:8px; padding-right:8px; }
+  .publik .grid { grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr)); }
+  .publik .grid .kartu > .wilayah { padding-left:44px; background-size:24px; background-position:12px center; }
+  .publik .grid .kartu .wilayah span, .publik .grid .kartu .wilayah h3 { font-size:16px; }
+  .publik .grid .kartu > .status { font-size:10px; }
+  .publik .grid .calon { gap:9px; }
+  .publik .grid .nomor { width:32px; height:32px; font-size:15px; }
+  .publik .grid .foto { width:54px; height:62px; }
+  .publik .grid .info { font-size:15px; }
+  .publik .grid .nilai b { font-size:22px; }
+}
+
+/* Judul di HP boleh dua baris agar tidak terpotong */
+@media (max-width:600px) {
+  .publik .judul-tengah .t1, .publik .judul-tengah .t2 { white-space:normal; }
+  .publik .judul-tengah .t1 { font-size:3.6vw; }
+}
+
+/* Layar lebar: tinggi bagian atas dan baris calon mengikuti tinggi layar, agar kartu tetap besar */
+@media (min-width:900px) {
+  .publik header { padding-top:min(1.2vh,12px); padding-bottom:min(1.7vh,16px); }
+  .publik .judul-tengah .t1 { font-size:min(3.1vw,5vh,46px); }
+  .publik .judul-tengah .t2 { font-size:min(2.4vw,3.7vh,34px); }
+  .publik .logos .logo { height:min(9vh,84px); }
+  .publik #ringkasan { padding-top:min(1.2vh,12px); }
+  .stat { padding-top:min(.8vh,10px); padding-bottom:min(.8vh,10px); }
+  .stat .bulat { width:min(8.5vh,86px); }
+  .stat span { font-size:min(1.5vw,2.4vh,23px); }
+  .stat b { font-size:min(3vw,4.2vh,44px); }
+  .publik #judul { padding-top:min(1vh,10px); padding-bottom:min(1vh,10px); }
+  .publik #judul .judul-kec { padding-top:min(.9vh,11px); padding-bottom:min(.9vh,11px); }
+  .publik .judul-kec h2 { font-size:min(2vw,3.2vh,30px); }
+  .judul-kec svg { width:min(4vh,32px); height:min(4vh,32px); }
+  .publik .grid .kartu > .wilayah { padding-top:min(.9vh,10px); padding-bottom:min(.9vh,10px); }
+  .publik .grid .kartu > .masuk { font-size:12px; line-height:1.2; }
+  .publik .grid .kartu > .bar { height:6px; margin-top:3px; margin-bottom:3px; }
+  .publik .grid .calon { padding-top:min(.35vh,5px); padding-bottom:min(.35vh,5px); }
+  .publik .grid .foto { height:clamp(46px,7.4vh,72px); width:clamp(44px,7vh,68px); }
+  .publik .grid .nomor { width:clamp(30px,4.8vh,44px); height:clamp(30px,4.8vh,44px); font-size:clamp(15px,2.2vh,20px); }
+  .publik .grid .info .bar { margin-top:5px; }
+  .publik .grid .nilai b { font-size:clamp(20px,2.8vh,26px); }
+  .publik .grid .nilai span { display:block; line-height:1.2; }
+}
+
+/* Tiga desa per tampilan, bergeser ke samping (tanpa guliran ke bawah) */
+.publik main#isi { overflow:hidden; }
+.publik main .grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+@media (max-width:700px) { .publik main .grid { grid-template-columns:minmax(0,1fr); } }
+.judul-kec .urutan { margin-left:auto; font-size:clamp(12px,1.3vw,20px); font-weight:700; color:#ffcc1f; }
+
+/* ===== v26: palet seimbang (biru navy → teal → emas), header ringkas, ticker senada ===== */
+body.publik {
+  --biru:#0a2a5e;
+  --biru2:#0e4a9a;
+  --hijau:#0c7a69;
+  --teal2:#12957a;
+  --emas:#ffcc1f;
+  background:#eef4fa;
+}
+
+/* Header: lebih pendek, gradasi navy → biru, garis emas tipis */
+.publik header {
+  padding:6px clamp(12px,2.5vw,36px) 8px;
+  gap:clamp(8px,1.2vw,18px);
+  background:
+    linear-gradient(115deg,transparent 60%,#ffffff14 60.2% 64%,transparent 64.2%),
+    linear-gradient(100deg,#07204d,var(--biru) 45%,var(--biru2));
+}
+.publik header::after { height:3px; background:linear-gradient(90deg,#c98f12,#ffe27a,#c98f12); }
+.publik .judul-tengah { gap:0; }
+.publik .judul-tengah .t1 { font-size:clamp(12px,2.6vw,30px); line-height:1.15; }
+.publik .judul-tengah .t2 { font-size:clamp(10px,1.8vw,20px); line-height:1.15; }
+.publik .logos .logo { height:clamp(26px,4.5vw,52px); }
+.live { padding:3px 10px; border-radius:10px; line-height:1.2; border-color:#ffffff80; background:#07204d99; }
+.live b { font-size:12px; gap:5px; }
+.live i { width:9px; height:9px; }
+.live span { font-size:10px; }
+.live strong { font-size:14px; }
+@media (min-width:900px) {
+  .publik header { padding-top:min(.7vh,7px); padding-bottom:min(1vh,9px); }
+  .publik .judul-tengah .t1 { font-size:min(2.3vw,3.9vh,32px); }
+  .publik .judul-tengah .t2 { font-size:min(1.6vw,2.7vh,22px); }
+  .publik .logos .logo { height:min(6.2vh,54px); }
+}
+@media (max-width:600px) {
+  .publik header { gap:6px; padding:6px 8px 8px; }
+  .publik .judul-tengah .t1 { font-size:3.4vw; }
+  .publik .judul-tengah .t2 { font-size:3vw; }
+  .publik .logos .logo { height:clamp(22px,6.5vw,34px); }
+  .live { padding:3px 6px; }
+}
+
+/* Kotak ringkasan: ikon bergradasi senada header */
+.stat { border-color:#d6e2f2; border-bottom-color:var(--emas); box-shadow:0 2px 8px #0a2a5e14; }
+.stat .bulat { background:linear-gradient(135deg,var(--biru2),var(--teal2)); }
+.stat span { color:var(--hijau); }
+.stat b { color:var(--biru); }
+
+/* Kecamatan: pil gradasi biru → teal, menyambung ke warna kepala kartu desa */
+.publik #judul .judul-kec {
+  background:linear-gradient(90deg,var(--biru2),var(--hijau) 70%,var(--teal2));
+  box-shadow:0 3px 10px #0a2a5e22;
+}
+.judul-kec .urutan { color:var(--emas); }
+
+/* Desa: kepala teal seragam, badan putih, tepi lembut */
+.publik .grid .kartu { border-color:#cfdeee; box-shadow:0 2px 8px #0a2a5e14; background:#fff; }
+.publik .grid .kartu > .wilayah,
+.publik .grid .kartu > .status { background-color:var(--hijau); }
+.publik .grid .nomor { background:#e3edf8; color:var(--biru); }
+.publik .grid .bar i { background:linear-gradient(90deg,var(--hijau),var(--teal2)); }
+
+/* Teks berjalan: navy-teal gelap senada, label emas */
+.publik .ticker { background:linear-gradient(90deg,#07204d,#0a3d6b 60%,#0b5a6e); color:#fff; border-top:2px solid var(--emas); }
+.publik .ticker .cap { background:var(--emas); color:var(--biru); letter-spacing:.04em; }
+#waktu { color:var(--emas); }
+#waktu:not(:empty)::after { color:#ffffffb0; }
+
+/* Footer senada */
+.publik footer { background:#e3edf8; color:#3d5170; }
+
+/* v27: label desa satu baris, "Desa" tidak kapital, tanpa ikon gedung */
+.publik .grid .kartu > .wilayah,
+.publik .grid .kartu > .wilayah { background-image:none; padding-left:14px; }
+.publik .grid .kartu .wilayah { flex-wrap:nowrap; align-items:baseline; gap:0 6px; overflow:hidden; }
+.publik .grid .kartu .wilayah span { text-transform:lowercase; white-space:nowrap; }
+.publik .grid .kartu .wilayah span::first-letter { text-transform:uppercase; }
+.publik .grid .kartu .wilayah h3 { flex:1 1 auto; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; overflow-wrap:normal; }
+@media (max-width:600px) {
+  .publik .grid .kartu > .wilayah { background-image:none; padding-left:10px; }
+}
+
+/* v28: header & teks berjalan memakai dua warna yang sama dengan pil kecamatan (biru -> teal) */
+body.publik { --gradasi:linear-gradient(90deg,var(--biru2),var(--hijau) 70%,var(--teal2)); }
+.publik header {
+  background:
+    linear-gradient(115deg,transparent 60%,#ffffff14 60.2% 64%,transparent 64.2%),
+    var(--gradasi);
+}
+.live { background:#0a2a5e55; }
+.publik .ticker { background:var(--gradasi); }
+
+/* v29: halaman /login dan /inputsuara memakai palet yang sama (biru -> teal -> emas) */
+:root {
+  --utama:#0c7a69;         /* teal: tombol, tab aktif, bar */
+  --biru:#0a2a5e;
+  --biru2:#0e4a9a;
+  --hijau:#0c7a69;
+  --teal2:#12957a;
+  --emas:#ffcc1f;
+  --gradasi:linear-gradient(90deg,var(--biru2),var(--hijau) 70%,var(--teal2));
+  --bg:#eef4fa;
+  --garis:#d6e2f2;
+  --redup:#5b6b80;
+}
+body:not(.publik) header { background:var(--gradasi); border-bottom:3px solid var(--emas); }
+body:not(.publik) header .merek strong { font-size:17px; }
+body:not(.publik) header small { color:var(--emas); opacity:1; font-weight:600; }
+body:not(.publik) button:not(.ghost):not(.bahaya):not(.kecil):hover { filter:brightness(1.08); }
+.badan nav#tab { border-right-color:var(--garis); }
+.badan nav#tab button.aktif { background:var(--gradasi); }
+.kartu { border-color:var(--garis); box-shadow:0 2px 8px #0a2a5e10; }
+input:focus, select:focus { outline:2px solid var(--biru2); outline-offset:0; border-color:var(--biru2); }
+.calon.top { background:#e3f1ee; }
+
+/* /inputsuara */
+body.inputsuara { background:var(--bg); }
+.inputsuara .ringkas { border-color:var(--garis); box-shadow:0 2px 8px #0a2a5e10; }
+.petak { border-color:var(--garis); background:linear-gradient(#e6eefb,#f8faff); }
+.petak:hover { border-color:var(--biru2); box-shadow:0 4px 14px #0a2a5e1f; }
+.petak .besar { color:var(--biru); }
+.petak .bar { background:#dbe6f5; }
+.petak .bar i { background:linear-gradient(90deg,var(--hijau),var(--teal2)); }
+
+/* v30: jarak seragam antar bagian (header, ringkasan, kecamatan, kartu desa, teks berjalan) */
+body.publik { --jarak:clamp(6px,1.3vh,12px); --sisi:clamp(8px,1.2vw,16px); }
+.publik #ringkasan { padding:var(--jarak) var(--sisi) 0; gap:var(--sisi); }
+.publik #judul { padding:var(--jarak) var(--sisi) 0; }
+.publik main#isi { padding:var(--jarak) var(--sisi); padding-bottom:var(--jarak); }
+.publik main .grid { gap:var(--sisi); margin-bottom:0; }
+.publik .logos.logo-kiri { margin-right:clamp(0px,.5vw,8px); }
+@media (max-width:600px) {
+  .publik #ringkasan { padding:var(--jarak) var(--sisi) 0; gap:var(--sisi); }
+  .publik #judul { padding:var(--jarak) var(--sisi) 0; }
+  .publik main#isi { padding-left:var(--sisi); padding-right:var(--sisi); }
+}
+
+/* v31: logo Pemda +10%, logo Bangkit -10%; label status lebih kecil & seimbang dengan nama desa */
+.publik .logos.logo-kiri .logo { height:calc(clamp(26px,4.5vw,52px) * 1.1); }
+.publik .logos:not(.logo-kiri) .logo { height:calc(clamp(26px,4.5vw,52px) * .9); }
+@media (min-width:900px) {
+  .publik .logos.logo-kiri .logo { height:calc(min(6.2vh,54px) * 1.1); }
+  .publik .logos:not(.logo-kiri) .logo { height:calc(min(6.2vh,54px) * .9); }
+}
+@media (max-width:600px) {
+  .publik .logos.logo-kiri .logo { height:calc(clamp(22px,6.5vw,34px) * 1.1); }
+  .publik .logos:not(.logo-kiri) .logo { height:calc(clamp(22px,6.5vw,34px) * .9); }
+}
+
+.publik .grid .kartu > .status { font-size:11px; padding-left:24px; padding-right:20px; }
+.publik .grid .kartu > .status::after { left:6px; right:12px; height:24px; }
+.publik .grid .kartu > .status::before { left:14px; width:8px; height:8px; margin-top:-4px; }
+@media (max-width:600px) {
+  .publik .grid .kartu > .status { font-size:10px; padding-left:22px; padding-right:16px; }
+  .publik .grid .kartu > .status::after { height:22px; }
+  .publik .grid .kartu > .status::before { left:12px; }
+}
+
+/* v32: teks berjalan lebih ramping & seimbang; keterangan footer lebih jelas */
+.publik .ticker { align-items:stretch; font-size:clamp(12px,1.05vw,16px); line-height:1.2; }
+.publik .ticker .cap { display:flex; align-items:center; padding:0 clamp(10px,1.2vw,18px); font-size:clamp(12px,1vw,15px); font-weight:800; }
+.publik #jalan { display:inline-block; padding:clamp(6px,.9vh,9px) 0 clamp(6px,.9vh,9px) 100%; }
+.publik #jalan, .publik #waktu, .publik #berita { font-size:inherit; }
+.publik .jalur { display:flex; align-items:center; }
+.publik footer { padding:clamp(6px,1vh,10px) 16px calc(clamp(6px,1vh,10px) + env(safe-area-inset-bottom)); font-size:clamp(12px,1.1vw,15px); font-weight:600; line-height:1.45; color:#0a2a5e; background:#d9e6f5; border-top:1px solid #b9cde6; }
+@media (max-width:600px) {
+  .publik .ticker { font-size:12px; }
+  .publik .ticker .cap { font-size:11px; padding:0 9px; }
+  .publik footer { font-size:11.5px; }
+}
+
+/* v33: papan hasil suara desa sedikit lebih besar dan lega (otomatis diperkecil bila tidak muat) */
+@media (min-width:900px) {
+  .publik .grid .kartu > .wilayah { padding-top:min(1.2vh,13px); padding-bottom:min(1.2vh,13px); }
+  .publik .grid .kartu .wilayah span, .publik .grid .kartu .wilayah h3 { font-size:clamp(19px,min(1.5vw,2.8vh),26px); }
+  .publik .grid .calon { padding-top:min(.7vh,8px); padding-bottom:min(.7vh,8px); gap:clamp(12px,1.2vw,18px); }
+  .publik .grid .foto { height:clamp(50px,8.4vh,88px); width:clamp(48px,8vh,84px); }
+  .publik .grid .nomor { width:clamp(32px,5.2vh,50px); height:clamp(32px,5.2vh,50px); font-size:clamp(16px,2.4vh,23px); }
+  .publik .grid .info { font-size:clamp(17px,min(1.25vw,2.5vh),23px); }
+  .publik .grid .info .bar { height:clamp(8px,1.1vh,12px); margin-top:clamp(5px,.8vh,9px); }
+  .publik .grid .nilai b { font-size:clamp(22px,3.2vh,32px); }
+  .publik .grid .nilai span { font-size:clamp(14px,1.9vh,18px); }
+  .publik .grid .kartu { padding-bottom:min(1.2vh,12px); }
+}
